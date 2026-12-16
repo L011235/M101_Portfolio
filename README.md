@@ -2,16 +2,16 @@
 
 순수 HTML / CSS / JavaScript만으로 만든 반응형 포트폴리오 웹사이트입니다. (미션0101 · 나를 소개하는 웹페이지 처음부터 만들기)
 
-- 배포 URL: `https://l011235.github.io/M101_Portfolio/`  ← GitHub Pages 배포 후 실제 주소로 바꿔 주세요
+- 배포 URL: `https://l011235.github.io/M101_Portfolio/`
 - GitHub: https://github.com/L011235
 
 ## 스크린샷
 
-> `screenshots/` 폴더를 만들고 아래 파일명으로 캡처를 넣어 주세요.
-
-| 데스크톱 | 모바일 | 다크 모드 |
-|---|---|---|
-| ![desktop](screenshots/desktop.png) | ![mobile](screenshots/mobile.png) | ![dark](screenshots/dark.png) |
+| 구분 | 스크린샷 |
+|---|---|
+| 데스크톱 | <img src="screenshots/desktop.png" width="500" alt="데스크톱 화면"> |
+| 모바일 | <img src="screenshots/mobile.png" width="200" alt="모바일 화면"> |
+| 다크 모드 | <img src="screenshots/dark.png" width="500" alt="다크 모드 화면"> |
 
 ## 사용 기술
 
