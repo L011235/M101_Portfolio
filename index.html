@@ -1,25 +1,57 @@
 <!DOCTYPE html>
+<!-- ============================================================
+  index.html — 초보자용 주석 버전
+  ※ 실제 index.html과 "코드는 똑같고 주석만 더 많은" 버전입니다.
+
+  HTML이 하는 일: 페이지의 "뼈대와 내용"을 정합니다. (CSS = 꾸미기, JS = 움직이기)
+  HTML은 <태그>내용</태그> 모양으로 이루어져 있고, 태그 안에 또 태그를 넣어(중첩) 구조를 만듭니다.
+  태그에 붙는 id="..." 는 "이름표"(페이지에서 하나뿐), class="..." 는 "그룹 이름"(여러 개 가능)입니다.
+  CSS와 JS는 이 이름표로 원하는 요소를 찾습니다.
+============================================================= -->
+
+<!-- 1) <html>: 문서 전체. lang="ko" = 한국어 문서.
+        data-theme="dark" = 처음 테마 표시. CSS의 [data-theme="dark"] 색 변수들이 이 값을 보고 적용되고, JS가 이 값을 바꿔 다크/라이트를 전환합니다. -->
 <html lang="ko" data-theme="dark">
+
+<!-- 2) <head>: 화면에는 보이지 않는 "문서 정보" 영역 -->
 <head>
+  <!-- 글자 깨짐 방지: 한글을 올바르게 표시하려면 UTF-8 -->
   <meta charset="UTF-8">
+  <!-- 모바일 대응(반응형)의 필수 설정: 화면 너비를 기기 너비에 맞추기 -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 브라우저 탭에 표시되는 제목 -->
   <title>John Doe | 포트폴리오</title>
+  <!-- 검색 결과에 표시될 수 있는 사이트 설명 -->
   <meta name="description" content="독서와 주식에 관심이 많은 John Doe의 자기소개 포트폴리오 웹페이지">
+  <!-- 브라우저에 "이 페이지는 다크/라이트 둘 다 지원해요"라고 알림 -->
   <meta name="color-scheme" content="dark light">
+
+  <!-- Google Fonts(웹 폰트) 불러오기: preconnect = 미리 연결해 두어 더 빨리 로딩 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- 내 CSS 파일 연결 (css 폴더 안의 style.css) -->
   <link rel="stylesheet" href="css/style.css">
+  <!-- 내 JS 파일 연결. defer = "HTML을 다 읽은 뒤에 실행해 줘" (그래서 JS가 HTML 요소를 안전하게 찾을 수 있음) -->
   <script src="js/main.js" defer></script>
 </head>
+
+<!-- 3) <body>: 화면에 실제로 보이는 모든 내용 -->
 <body>
+  <!-- 키보드 사용자를 위한 "본문 바로가기" 링크. 평소엔 숨겨져 있다가 Tab 키를 누르면 나타납니다. -->
   <a class="skip-link" href="#main">본문 바로가기</a>
 
-  <!-- Header / Navigation -->
+  <!-- ============ Header / Navigation (맨 위 메뉴줄) ============
+       <header> = 시맨틱 태그: "머리말 영역"이라는 의미를 가진 태그 (그냥 <div>보다 의미가 분명함)
+       <nav>    = 시맨틱 태그: "메뉴(내비게이션) 영역" -->
   <header class="site-header" id="site-header">
+    <!-- aria-label = 화면 낭독기가 읽어 주는 이름 -->
     <nav class="navbar container" aria-label="주요 메뉴">
+      <!-- 로고. href="#hero" = 같은 페이지의 id="hero" 위치로 이동(앵커 링크) -->
       <a class="logo" href="#hero" aria-label="맨 위로 (JD 로고)">JD<span class="logo-dot">.</span></a>
 
+      <!-- 메뉴 목록. <ul>(목록) 안에 <li>(항목)을 넣습니다. 모바일에서는 숨겨졌다가 햄버거 버튼을 누르면 보입니다. -->
       <ul class="nav-menu" id="nav-menu">
         <li><a href="#about">About</a></li>
         <li><a href="#skills">Skills</a></li>
@@ -28,6 +60,9 @@
       </ul>
 
       <div class="nav-actions">
+        <!-- 다크/라이트 전환 버튼. type="button" = 폼 제출 버튼이 아닌 일반 버튼
+             아래 <svg>는 그림(아이콘)입니다. 해 모양/달 모양 두 개를 넣고 CSS가 테마에 맞는 쪽만 보여 줍니다.
+             aria-hidden="true" = 장식용 그림이라서 낭독기가 읽지 않도록 함 -->
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="라이트 모드로 전환" aria-pressed="true">
           <svg class="icon icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
@@ -37,6 +72,8 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
+        <!-- 햄버거 버튼(모바일 전용). 줄(bar) 3개로 ☰ 모양을 만듭니다.
+             aria-expanded = 메뉴가 열려 있는지(JS가 true/false로 바꿈), aria-controls = 이 버튼이 조종하는 요소의 id -->
         <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-menu">
           <span class="bar"></span>
           <span class="bar"></span>
@@ -46,13 +83,19 @@
     </nav>
   </header>
 
+  <!-- <main> = 시맨틱 태그: 페이지의 "핵심 내용". 한 페이지에 하나만 씁니다. -->
   <main id="main">
-    <!-- Hero -->
+
+    <!-- ============ Hero (첫 화면: 인사말 + 버튼) ============
+         <section> = 시맨틱 태그: 주제별로 나눈 "구역". aria-labelledby = 이 구역의 제목이 id="hero-title" 요소라는 뜻 -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="container hero-inner">
         <p class="eyebrow">Portfolio</p>
+        <!-- <h1> = 페이지의 가장 큰 제목(한 페이지에 하나). <br> = 줄바꿈. <span> = 글자 일부에만 스타일을 주기 위한 상자 -->
         <h1 id="hero-title">안녕하세요,<br><span class="accent">John Doe</span>입니다.</h1>
         <p class="hero-role">
+          <!-- id="typing-text": JS가 이 칸의 글자를 한 글자씩 바꿔 "타이핑 효과"를 만듭니다.
+               안에 적어 둔 문구는 JS가 꺼져 있을 때 보이는 기본 문구입니다. -->
           <span id="typing-text">독서와 주식에 관심이 많은 개발 입문자</span><span class="cursor" aria-hidden="true"></span>
         </p>
         <div class="hero-cta">
@@ -62,16 +105,20 @@
       </div>
     </section>
 
-    <!-- About -->
+    <!-- ============ About (자기소개) ============ -->
     <section class="section" id="about" aria-labelledby="about-title">
       <div class="container">
+        <!-- class="reveal" = 스크롤해서 화면에 보이면 스르륵 나타나는 요소 (JS의 IntersectionObserver가 담당) -->
         <header class="section-header reveal">
           <p class="eyebrow">About</p>
           <h2 id="about-title">자기소개</h2>
         </header>
 
+        <!-- <article> = 시맨틱 태그: 그 자체로 독립된 내용 덩어리(카드 등) -->
         <article class="about-card reveal">
+          <!-- <figure> = 이미지 같은 "삽화" 묶음 -->
           <figure class="about-photo">
+            <!-- <img>: src = 이미지 파일 위치, alt = 이미지 설명(필수! 이미지가 안 보이거나 낭독기를 쓸 때 대신 읽힘), width/height = 레이아웃 흔들림 방지용 크기 -->
             <img src="images/profile.svg" alt="John Doe의 프로필 이미지 (임시 아바타)" width="240" height="240">
           </figure>
           <div class="about-body">
@@ -80,6 +127,7 @@
               안녕하세요, John Doe입니다. 책을 읽으며 생각을 넓히고, 주식을 공부하며 숫자와 세상을 읽는 연습을 하고 있습니다.
               웹 개발은 이제 막 시작했지만, 직접 만든 페이지로 저를 소개해 보려 합니다.
             </p>
+            <!-- <dl>(설명 목록) 안에 <dt>(항목 이름) + <dd>(항목 내용) 쌍을 넣습니다. -->
             <dl class="info-list">
               <div class="info-item">
                 <dt>취미</dt>
@@ -99,7 +147,7 @@
       </div>
     </section>
 
-    <!-- Skills -->
+    <!-- ============ Skills (기술 스택) ============ -->
     <section class="section section-alt" id="skills" aria-labelledby="skills-title">
       <div class="container">
         <header class="section-header reveal">
@@ -107,6 +155,7 @@
           <h2 id="skills-title">기술 스택</h2>
         </header>
 
+        <!-- 카드 3개를 나란히 놓는 영역 (CSS Grid로 배치) -->
         <div class="skills-grid">
           <article class="skill-card reveal">
             <h3>Frontend</h3>
@@ -136,7 +185,7 @@
       </div>
     </section>
 
-    <!-- Projects (GitHub API) -->
+    <!-- ============ Projects (GitHub API로 불러오는 저장소 카드) ============ -->
     <section class="section" id="projects" aria-labelledby="projects-title">
       <div class="container">
         <header class="section-header reveal">
@@ -144,16 +193,20 @@
           <h2 id="projects-title">프로젝트</h2>
           <p class="section-desc">
             GitHub
+            <!-- target="_blank" = 새 탭에서 열기. rel="noopener noreferrer" = 새 탭에서 열 때 필요한 보안 설정 -->
             <a href="https://github.com/L011235" target="_blank" rel="noopener noreferrer">@L011235</a>의
             공개 저장소를 불러옵니다.
           </p>
         </header>
 
+        <!-- 이 칸은 처음엔 비어 있습니다. JS(main.js)가 상황에 따라 안을 채웁니다:
+             "로딩 중..." / 저장소 카드들 / "불러올 수 없습니다" / "표시할 프로젝트가 없습니다"
+             aria-live="polite" = 내용이 바뀌면 낭독기가 알려 주도록 하는 설정 -->
         <div id="projects-content" class="projects-content" aria-live="polite"></div>
       </div>
     </section>
 
-    <!-- Contact -->
+    <!-- ============ Contact (문의 폼) ============ -->
     <section class="section section-alt" id="contact" aria-labelledby="contact-title">
       <div class="container contact-wrap">
         <header class="section-header reveal">
@@ -162,10 +215,16 @@
           <p class="section-desc">궁금한 점이 있다면 편하게 남겨 주세요.</p>
         </header>
 
+        <!-- <form> = 입력 양식. novalidate = 브라우저 기본 검사를 끄고, 우리가 JS로 직접 만든 검사를 사용 -->
         <form class="contact-form reveal" id="contact-form" novalidate>
           <div class="field">
+            <!-- <label for="name"> 과 <input id="name"> 은 for와 id가 같아서 서로 연결됩니다.
+                 → 글자(이름)를 클릭해도 입력칸에 커서가 가고, 낭독기도 "이름 입력칸"이라고 읽어 줍니다. -->
             <label for="name">이름</label>
+            <!-- name="name" = JS가 FormData로 값을 읽을 때 쓰는 이름, placeholder = 흐린 안내 글자,
+                 required = 필수 입력 표시, aria-describedby = 에러 문구 칸(id)과 연결 -->
             <input type="text" id="name" name="name" autocomplete="name" placeholder="홍길동" aria-describedby="name-error" required>
+            <!-- 에러 문구가 들어갈 자리. hidden = 처음엔 숨김 (JS가 에러가 있을 때만 보여 줌) -->
             <p class="field-error" id="name-error" role="alert" hidden></p>
           </div>
 
@@ -177,10 +236,12 @@
 
           <div class="field">
             <label for="message">메시지</label>
+            <!-- <textarea> = 여러 줄 입력칸. rows="5" = 처음 보이는 줄 수 -->
             <textarea id="message" name="message" rows="5" placeholder="남기실 내용을 적어 주세요." aria-describedby="message-error" required></textarea>
             <p class="field-error" id="message-error" role="alert" hidden></p>
           </div>
 
+          <!-- type="submit" = 누르면 폼 제출(submit) 이벤트 발생 → JS가 검사 -->
           <button type="submit" class="btn btn-primary">Send</button>
           <p class="form-success" id="form-success" role="status" hidden>메시지가 정상적으로 접수되었습니다. 감사합니다!</p>
         </form>
@@ -188,7 +249,8 @@
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- ============ Footer (맨 아래: 저작권 + 소셜 링크) ============
+       <footer> = 시맨틱 태그: "꼬리말 영역". &copy; = © 기호를 나타내는 특수문자 -->
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>&copy; 2026 John Doe. All rights reserved.</p>
@@ -199,6 +261,7 @@
     </div>
   </footer>
 
+  <!-- 맨 위로 이동 버튼: 평소엔 CSS로 숨겨져 있다가, 스크롤이 300px을 넘으면 JS가 .show 클래스를 붙여 보이게 합니다. -->
   <button type="button" class="scroll-top" id="scroll-top" aria-label="맨 위로 이동">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 19V5M5 12l7-7 7 7"></path>
