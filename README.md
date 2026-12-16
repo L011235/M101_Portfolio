@@ -8,7 +8,7 @@
 ## 스크린샷
 
 | 구분 | 스크린샷 |
-|---|---|
+|---|:---:|
 | 데스크톱 | <img src="screenshots/desktop.png" width="500" alt="데스크톱 화면"> |
 | 모바일 | <img src="screenshots/mobile.png" width="200" alt="모바일 화면"> |
 | 다크 모드 | <img src="screenshots/dark.png" width="500" alt="다크 모드 화면"> |
