@@ -31,8 +31,13 @@
 ├── js/
 │   └── main.js       # 모든 동작 (DOM, 이벤트, API, 상태)
 ├── images/
-│   └── profile.svg   # 프로필 이미지(임시) — 본인 사진으로 교체 가능
+│   └── profile.svg   # 프로필 이미지(임시) 
+├── screenShots/
+│   └── dark.png   # 자기소개 웹페이지 다크모드 스크린샷
+│   └── desktop.png   # 자기소개 웹페이지 desktop에서 본 웹페이지
+│   └── mobile.png   # 자기소개 웹페이지 moblie에서 본 웹페이지
 └── README.md
+
 ```
 
 ## 프로그램 구조
