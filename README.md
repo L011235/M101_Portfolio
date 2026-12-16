@@ -2,7 +2,7 @@
 
 순수 HTML / CSS / JavaScript만으로 만든 반응형 포트폴리오 웹사이트입니다. (미션0101 · 나를 소개하는 웹페이지 처음부터 만들기)
 
-- 배포 URL: `https://l011235.github.io/<저장소이름>/`  ← GitHub Pages 배포 후 실제 주소로 바꿔 주세요
+- 배포 URL: `https://l011235.github.io/portpolio/`  ← GitHub Pages 배포 후 실제 주소로 바꿔 주세요
 - GitHub: https://github.com/L011235
 
 ## 스크린샷
