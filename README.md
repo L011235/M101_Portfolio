@@ -141,6 +141,22 @@ flowchart TD
 | 문의 폼 | `validators`, `validateAll`, `renderForm`, `initForm` | 필수값·이메일 형식 검사, 에러 표시, 성공 메시지 |
 | 시작 | `init` | 위 기능을 순서대로 준비 |
 
+## 이벤트 → 상태 → 화면 + 실제 함수명 
+
+
+### 이벤트 → 상태 → 화면: 기능별 함수 연결
+
+| 기능 | ① 이벤트 (등록 함수) | ② 상태 변경 | ③ 화면 갱신 |
+|---|---|---|---|
+| 다크 모드 | 토글 버튼 `click` (`initTheme`) | `setTheme()` → `state.theme` | `renderTheme()` → `<html data-theme>`, `aria-pressed` |
+| 햄버거 메뉴 | 버튼 `click`, `Esc` 키, 화면 폭 변경 (`initMenu`) | `setMenu()` → `state.menuOpen` | `renderMenu()` → `.active` 클래스, `aria-expanded` |
+| GitHub 목록 | 페이지 로드, "다시 시도" 클릭 (`initProjects`) | `loadRepos()` → `setRepos()` → `state.repos` | `renderRepos()` → 로딩/성공/빈 상태/에러 UI |
+| 문의 폼 | `submit`, `input` (`initForm`) | `validateAll()` 결과 → `state.form` | `renderForm()` → 에러·성공 문구, `.invalid` |
+
+프로그램은 `init()`에서 시작하며, 위 `init...` 함수들이 이벤트를 등록한 뒤 사용자 행동을 기다립니다. 상태가 바뀌어도 화면은 저절로 바뀌지 않기 때문에, **상태 변경 직후 `render...()`를 호출해** 바뀐 `state` 값대로 화면을 다시 그립니다.
+
+
+
 ## 기능
 
 | 구분 | 내용 |
@@ -153,7 +169,6 @@ flowchart TD
 | GitHub API | `https://api.github.com/users/L011235/repos` → 카드 렌더링, 로딩/성공/에러(+재시도)/빈 상태 UI |
 | 폼 UX | 필수값·이메일 형식 검사, 입력 필드 근처 에러 메시지, `preventDefault()` 후 성공 메시지 |
 | 보너스 | **Hero 타이핑 효과**(커서 깜빡임 포함, 움직임 줄이기 설정 시 고정 문구) |
-
 
 
 
@@ -196,6 +211,32 @@ HTML에 `onclick="..."`를 쓰지 않고 `main.js`에서 `addEventListener`로 �
 2. **여러 동작 등록 가능**: 한 요소에 같은 이벤트를 여러 번 등록할 수 있습니다. (`onclick` 속성은 하나만 가능)
 3. **옵션과 위임 사용**: `{ passive: true }` 옵션, 이벤트 위임("다시 시도" 버튼처럼 나중에 만들어지는 요소 처리)을 쓸 수 있고, `removeEventListener`로 해제도 가능합니다.
 4. **보안**: 인라인 코드가 없으면 CSP 같은 보안 정책을 적용하기 쉽습니다.
+
+
+##  GitHub API 상태 전환 표 
+
+### GitHub 저장소 목록의 상태 전환 (`state.repos.status`)
+
+| 상태 | 화면(UI) | 이 상태로 바뀌는 조건 |
+|---|---|---|
+| `idle` | 아무것도 표시하지 않음 | 초기값 (아직 요청 전) |
+| `loading` | 스피너 + "로딩 중..." | 페이지가 열릴 때, 또는 "다시 시도" 버튼을 눌렀을 때 `loadRepos()` 시작 |
+| `success` | 저장소 카드 목록 | 응답이 정상(`response.ok`)이고, `filter`(포크 제외) 후 저장소가 1개 이상 |
+| `empty` | "표시할 프로젝트가 없습니다." | 응답은 정상이지만 `filter` 후 저장소가 0개 |
+| `error` | 안내 문구 + **다시 시도** 버튼 | ① 요청 한도 초과(HTTP 403/429) ② 그 밖의 서버 오류(404, 500 등) ③ 네트워크 끊김(`TypeError`) |
+
+흐름: `idle → loading → success | empty | error`, 에러에서 "다시 시도"를 누르면 다시 `loading`부터 시작합니다. 성공 시에는 `response.json()`으로 변환 → `filter`(포크 제외) → `map(toRepo)` → `setRepos()`로 상태 반영 → `renderRepos()`가 `repoCard`로 카드를 그립니다.
+
+### 스크롤·메뉴 인터랙션 (한곳에 정리)
+
+| 기능 | 동작 | 구현 |
+|---|---|---|
+| 모바일 햄버거 메뉴 | 768px 미만에서 버튼을 누르면 메뉴가 펼쳐지고 ☰가 X로 바뀜. 버튼 재클릭 / `Esc` / 메뉴 링크 클릭 / 화면이 768px 이상으로 커지면 닫힘 | `initMenu()` + `state.menuOpen` + CSS `.nav-menu.active` |
+| 부드러운 스크롤 | 메뉴 링크(`#about` 등)를 누르면 해당 섹션으로 부드럽게 이동 (움직임 줄이기 설정이면 즉시 이동) | `initSmoothScroll()` |
+| 네비게이션 배경 변경 | 스크롤이 60px을 넘으면 헤더 배경이 진해짐 | `onScroll()` → `.scrolled` 클래스 |
+| 맨 위로 버튼 | 스크롤이 300px을 넘으면 나타나고, 누르면 맨 위로 이동 | `initScrollEffects()` → `.show` 클래스 |
+| 스크롤 등장 애니메이션 | 요소가 20% 이상 보이면 아래에서 스르륵 나타남 (한 번만) | `initReveal()` — `IntersectionObserver` + CSS `.reveal` / `.visible` |
+
 
 
 
