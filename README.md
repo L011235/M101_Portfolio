@@ -21,6 +21,9 @@
 - GitHub API, GitHub Pages
 - 외부 라이브러리 없음 (웹 폰트: Google Fonts의 Noto Sans KR만 사용)
 
+
+
+
 ## 폴더 구조
 
 ```text
@@ -80,12 +83,16 @@ flowchart TD
     G -->|"1개 이상"| I["status = success<br/>카드 목록 렌더링"]
     E -->|"다시 시도 클릭"| A
 ```
+#### 데이터 변환 — filter + map
+
+- 응답 데이터는 **`filter` → `map`** 순서로 처리합니다. 먼저 `filter`로 포크(fork)한 저장소를 제외해 "내 프로젝트"만 남기고, 그다음 `map`으로 카드에 필요한 값만 가진 객체로 변환합니다. 렌더링 단계에서는 `forEach` / `map(...).join('')`으로 카드를 만듭니다.
+
 
 ### 3. 문의 폼 검증
 
 ```mermaid
 flowchart TD
-    A["submit 이벤트"] --> B["event.preventDefault()"]
+    A["submit"] --> B["event.preventDefault()"]
     B --> C["validateAll(form)<br/>이름 · 이메일 · 메시지 검사"]
     C --> D{"에러가 있는가?"}
     D -->|"예"| E["state.form.errors 저장<br/>입력 필드 근처에 에러 표시<br/>첫 에러 필드로 포커스"]
@@ -147,6 +154,9 @@ flowchart TD
 | 폼 UX | 필수값·이메일 형식 검사, 입력 필드 근처 에러 메시지, `preventDefault()` 후 성공 메시지 |
 | 보너스 | **Hero 타이핑 효과**(커서 깜빡임 포함, 움직임 줄이기 설정 시 고정 문구) |
 
+
+
+
 ### 기준값 (자유 변경 가능 항목)
 
 `js/main.js` 맨 위 `CONFIG`에서 바꿀 수 있습니다.
@@ -157,6 +167,16 @@ flowchart TD
 | 네비게이션 배경 변경 | 스크롤 **60px** 이상 |
 | IntersectionObserver `threshold` | **0.2** |
 
+## 모바일 퍼스트를 쓰는 이유 (성능 중심)
+
+### 왜 모바일 퍼스트인가?
+
+- **가볍게 시작**: 기본 CSS는 모바일용으로 최소한만 쓰고, 큰 화면에 필요한 규칙만 `@media (min-width: 768px / 1024px)` 안에 덧붙입니다. 모바일은 조건에 맞지 않는 큰 화면용 규칙을 적용(스타일 계산)할 필요가 없어, 성능이 낮은 기기와 느린 네트워크에 유리합니다.
+- **덮어쓰기 최소화**: 데스크톱 우선(`max-width`)으로 쓰면 모바일에서 "큰 화면 규칙을 적용한 뒤 다시 취소하는" 코드가 늘어납니다. 모바일 우선은 중복이 적어 CSS가 단순하게 유지됩니다.
+- **브레이크포인트별 변화**: 모바일(기본) 햄버거 메뉴 · 1열 → 768px 이상 가로 메뉴 · 스킬 2열 → 1024px 이상 스킬 3열 · 제목 확대
+- **viewport 설정**: `<meta name="viewport" content="width=device-width, initial-scale=1">`로 모바일에서 화면 폭을 기기 폭에 맞춥니다.
+
+
 ## 상태 관리 패턴 (이벤트 → 상태 변경 → 화면 갱신)
 
 | 예시 | 이벤트 | 상태 | 화면 |
@@ -165,6 +185,19 @@ flowchart TD
 | GitHub API | 페이지 로드 / "다시 시도" 클릭 | `state.repos.status` | 로딩 · 카드 목록 · 에러 · 빈 상태 렌더링 |
 | 폼 검사 | `submit` / `input` | `state.form.errors` | 에러 메시지 표시·숨김 |
 | 햄버거 메뉴 | 버튼 클릭 | `state.menuOpen` | `.active` 클래스 토글 |
+
+
+
+### 이벤트 처리 방식: `addEventListener`
+
+HTML에 `onclick="..."`를 쓰지 않고 `main.js`에서 `addEventListener`로 등록합니다.
+
+1. **역할 분리**: HTML은 구조만, 동작은 JS에만 두어 유지보수가 쉽습니다.
+2. **여러 동작 등록 가능**: 한 요소에 같은 이벤트를 여러 번 등록할 수 있습니다. (`onclick` 속성은 하나만 가능)
+3. **옵션과 위임 사용**: `{ passive: true }` 옵션, 이벤트 위임("다시 시도" 버튼처럼 나중에 만들어지는 요소 처리)을 쓸 수 있고, `removeEventListener`로 해제도 가능합니다.
+4. **보안**: 인라인 코드가 없으면 CSP 같은 보안 정책을 적용하기 쉽습니다.
+
+
 
 ## 로컬 실행
 

@@ -33,6 +33,8 @@ const CONFIG = {
 /* ---------- 상태(state) ----------
    "지금 화면이 어떤 모습이어야 하는지"를 기억하는 데이터 모음입니다.
    화면(HTML)을 직접 만지기보다, 여기 값을 먼저 바꾸고 그 값대로 화면을 그립니다.
+   → state가 "단일 진실 원천(single source of truth)"입니다. 화면의 모습은 항상 state 값 하나로 결정되므로,
+     "지금 왜 이렇게 보이지?"가 궁금하면 state만 확인하면 되고, 같은 state는 언제나 같은 화면을 만듭니다(예측 가능).
    (let이 아니라 const여도 객체 "안의 값"은 바꿀 수 있습니다.) */
 const state = {
   theme: 'dark',                                      // 현재 테마: 'dark' 또는 'light'
@@ -131,6 +133,11 @@ const initTheme = () => {
   setTheme(initial);
 
   // addEventListener('이벤트이름', 실행할함수): 해당 이벤트가 일어나면 함수를 실행
+  // ▶ 이 프로젝트가 HTML에 onclick="..." 같은 "인라인 이벤트"를 쓰지 않고 addEventListener를 쓰는 이유
+  //   ① 역할 분리: HTML에는 구조만, 동작은 main.js에만 두어 유지보수가 쉽습니다. (동작을 고칠 때 이 파일만 열면 됨)
+  //   ② 한 요소에 여러 동작을 겹쳐 등록할 수 있습니다. (onclick 속성은 하나만 가능, 나중 것이 덮어씀)
+  //   ③ {passive: true} 같은 옵션과 이벤트 위임을 쓸 수 있고, removeEventListener로 해제도 가능합니다.
+  //   ④ 인라인 코드가 없으면 보안 정책(CSP)을 엄격하게 적용하기 쉽습니다.
   $('#theme-toggle').addEventListener('click', () => {
     setTheme(state.theme === 'dark' ? 'light' : 'dark', { persist: true }); // 반대 테마로 + 저장
   });
@@ -385,6 +392,7 @@ const setRepos = (patch) => {
 const loadRepos = async () => {
   setRepos({ status: 'loading', message: '' }); // 먼저 "로딩 중" 화면
 
+  // 흐름 요약: [성공] 요청 → 응답 확인 → 변환 → success/empty  /  [실패] 어느 단계에서든 throw·에러 → catch → error 화면
   try {
     const url = `https://api.github.com/users/${CONFIG.githubUser}/repos?sort=updated&per_page=30`;
     const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } }); // 인터넷으로 요청
@@ -398,7 +406,12 @@ const loadRepos = async () => {
     }
 
     const data = await response.json();  // 받은 글자를 JavaScript 배열로 변환
-    const items = data.map(toRepo);      // 저장소마다 toRepo를 적용해 필요한 값만 남긴 새 배열
+    // filter → map 순서: 먼저 "보여 줄 저장소"만 골라낸 뒤(filter), 카드용 데이터로 바꿉니다(map).
+    // filter((repo) => 조건): 조건이 true인 요소만 남긴 새 배열을 돌려줍니다.
+    // 다른 사람 저장소를 복제(fork)한 것은 내 프로젝트가 아니므로 제외합니다. (fork 값이 없으면 !undefined = true → 포함)
+    const items = data
+      .filter((repo) => !repo.fork)
+      .map(toRepo);                      // 남은 저장소마다 toRepo를 적용해 필요한 값만 남긴 새 배열
     setRepos({ status: items.length ? 'success' : 'empty', items }); // 0개면 empty, 있으면 success
   } catch (error) {
     // 네트워크가 끊기면 fetch가 TypeError를 던집니다. 그 경우만 다른 안내 문구를 씁니다.
@@ -414,6 +427,7 @@ const loadRepos = async () => {
 const initProjects = () => {
   // 이벤트 위임: "다시 시도" 버튼은 JS가 나중에 만드는 요소라서 처음엔 존재하지 않습니다.
   // 그래서 버튼 대신 "항상 있는 바깥 상자"에 클릭 감시를 걸어 두고, 클릭된 곳이 retry 버튼인지 확인합니다.
+  // (HTML 문자열에 onclick="loadRepos()"를 직접 넣는 방식은 쓰지 않습니다 → addEventListener로 한 곳에서 관리)
   $('#projects-content').addEventListener('click', (event) => {
     if (event.target.closest('[data-action="retry"]')) loadRepos();
   });
